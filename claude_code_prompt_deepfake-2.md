@@ -1,6 +1,3 @@
-# Mirage — Claude Code Prompt
-# העתק הכל מהשורה "Build me" עד סוף הקובץ והדבק ישירות ל-Claude Code
-
 ---
 
 Build me a complete, portfolio-grade **Mirage — AI-Powered Deepfake & Synthetic Media Detector** project. This is a cybersecurity + AI project meant to be demoed live and showcased on LinkedIn/GitHub.
@@ -20,6 +17,7 @@ Build me a complete, portfolio-grade **Mirage — AI-Powered Deepfake & Syntheti
 ## Dataset decision (choose for me)
 
 Use **FaceForensics++** as the primary dataset. Here is why it is the best choice:
+
 - Industry standard — used in most deepfake detection research papers
 - Contains 1,000 original videos + 4 manipulation types (Deepfakes, Face2Face, FaceSwap, NeuralTextures)
 - Comes with c23 (light compression) and c40 (heavy compression) versions — train on c23
@@ -81,13 +79,16 @@ mirage/
 ## Backend — `backend/`
 
 ### `backend/main.py`
+
 FastAPI app with these endpoints:
+
 - `POST /analyze/image` — accept image file, return verdict + heatmap base64 + per-branch scores
 - `POST /analyze/video` — accept video file, return verdict + frame heatmap + scores
 - `POST /analyze/audio` — accept audio file, return verdict + spectrogram image + scores
 - `GET /health` — return model loading status and device info
 
 Response JSON schema for all analyze endpoints:
+
 ```json
 {
   "verdict": "FAKE" | "REAL",
@@ -104,6 +105,7 @@ Response JSON schema for all analyze endpoints:
 - Use Python logging throughout
 
 ### `backend/models/image_detector.py`
+
 - `EfficientNet-B4` from `timm`, pretrained=True
 - Replace head: `Dropout(0.4) → Linear(1792, 256) → ReLU → Linear(256, 1) → Sigmoid`
 - Device: `torch.device("mps" if torch.backends.mps.is_available() else "cpu")`
@@ -111,6 +113,7 @@ Response JSON schema for all analyze endpoints:
 - Comments: what EfficientNet is, why B4, what fine-tuning means in this context
 
 ### `backend/models/video_detector.py`
+
 - Extract 16 evenly-spaced frames from video using OpenCV
 - Each frame → frozen EfficientNet backbone → 1792-dim feature
 - `LSTM(input_size=1792, hidden_size=256, num_layers=2, batch_first=True)`
@@ -118,6 +121,7 @@ Response JSON schema for all analyze endpoints:
 - Comments: what temporal inconsistency is, why blinking/lip-sync artifacts exist in deepfakes
 
 ### `backend/models/audio_detector.py`
+
 - Load with `librosa`, resample to 16kHz, max 10 seconds
 - Mel-spectrogram: `n_mels=128`, dB scale, resize to 224×224
 - 3 conv blocks: `Conv2d → BatchNorm2d → ReLU → MaxPool2d`
@@ -125,12 +129,14 @@ Response JSON schema for all analyze endpoints:
 - Comments: what a mel-spectrogram is, how synthetic TTS speech differs from human voice spectrally
 
 ### `backend/models/fusion.py`
+
 - Inputs: dict of `{image: float|None, video: float|None, audio: float|None}`
 - Base weights: image=0.50, video=0.30, audio=0.20
 - Skip None values and renormalize remaining weights to sum=1.0
 - Return `{"final_score": float, "breakdown": {...}}`
 
 ### `backend/explainability/gradcam.py`
+
 - Use `pytorch-grad-cam` library (`GradCAM` class)
 - `generate_heatmap(model, image_tensor, original_np) -> str` — returns base64 PNG string
 - Jet colormap overlay at alpha=0.4
@@ -141,6 +147,7 @@ Response JSON schema for all analyze endpoints:
 ## Frontend — `frontend/src/`
 
 ### Design
+
 - TailwindCSS utility classes only (no external component libraries)
 - Background: `#0a0c14` (very dark navy), cards: `#131621`, accent: `#818cf8` (indigo-400 — slightly lighter for dark bg)
 - Secondary accent: `#38bdf8` (sky blue) for heatmap legend and secondary UI elements
@@ -149,11 +156,13 @@ Response JSON schema for all analyze endpoints:
 - Fully responsive (mobile + desktop)
 
 ### `src/components/Navbar.jsx`
+
 - Left: logo icon + "Mirage" bold text
 - Right: "View on GitHub" button (outline style, links to `#`)
 - Sticky top, dark background, subtle bottom border
 
 ### `src/components/UploadZone.jsx`
+
 - Large dashed-border drop zone (400px tall on desktop)
 - File icon + "Drop your file here or click to browse"
 - Accepted formats label: "JPG · PNG · MP4 · WAV · MP3"
@@ -163,7 +172,9 @@ Response JSON schema for all analyze endpoints:
 - Loading text: "Analyzing media with AI..."
 
 ### `src/components/ResultCard.jsx`
+
 Animated fade-in after result arrives:
+
 - TOP verdict banner:
   - FAKE: `bg-red-900/40 border border-red-500` + "⚠ FAKE DETECTED" + confidence %
   - REAL: `bg-green-900/40 border border-green-500` + "✅ AUTHENTIC" + confidence %
@@ -176,18 +187,21 @@ Animated fade-in after result arrives:
   - Explanation paragraph in muted text
 
 ### `src/components/ConfidenceChart.jsx`
+
 - Three rows: "Image Analysis", "Temporal Analysis", "Audio Analysis"
 - Each: label + horizontal bar + percentage value
 - Bar color: red if score > 0.5, green if ≤ 0.5
 - If null: show gray "N/A" instead of bar
 
 ### `src/api/client.js`
+
 - Axios instance with `baseURL: "http://localhost:8000"`
 - Three async functions: `analyzeImage(file)`, `analyzeVideo(file)`, `analyzeAudio(file)`
 - Each wraps file in `FormData` and POSTs to correct endpoint
 - Return full response data
 
 ### `src/App.jsx`
+
 ```
 <Navbar />
 Hero section:
@@ -204,13 +218,16 @@ Footer: "Mirage · Built for portfolio purposes only · Not for production use"
 ## Data layer — `data/`
 
 ### `data/create_dummy_dataset.py`
+
 - Generate 20 "real" face images using OpenCV (ellipse shape + skin color fill + random noise)
 - Generate 20 "fake" images (same + checkerboard artifact in corner to simulate GAN artifact)
 - Save to `data/processed/real/` and `data/processed/fake/`
 - Print: "Dummy dataset ready. Run training/train.py to train on this data, or follow data/download_instructions.md for FaceForensics++"
 
 ### `data/download_instructions.md`
+
 Step-by-step:
+
 1. Open https://github.com/ondyari/FaceForensics and click the access request form link
 2. Fill in name, institution, intended use (write: "Academic/portfolio deepfake detection research")
 3. Wait 1–2 days for email with a download Python script
@@ -220,6 +237,7 @@ Step-by-step:
 7. Expected output: ~200,000 face crops in `data/processed/`
 
 ### `data/preprocess.py`
+
 - MTCNN face detection, crop to 224×224
 - Process `original_sequences/` → `data/processed/real/`
 - Process `manipulated_sequences/` → `data/processed/fake/`
@@ -228,6 +246,7 @@ Step-by-step:
 - Save preprocessing stats to `data/preprocess_stats.json`
 
 ### `data/dataset.py`
+
 - `DeepfakeDataset(Dataset)` class
 - Init: root_dir, transform, split (train/val/test with 70/15/15 fixed seed)
 - `__getitem__`: load image, apply transform, return (tensor, label)
@@ -238,6 +257,7 @@ Step-by-step:
 ## Training — `training/`
 
 ### `training/train.py`
+
 - Load `DeepfakeDataset`, create DataLoaders (batch_size=32, num_workers=0 for Mac compatibility)
 - Augmentation: `RandomHorizontalFlip, ColorJitter(0.2,0.2,0.2), RandomRotation(10), Normalize`
 - Model: `ImageDetector`, optimizer: `AdamW(lr=1e-4, weight_decay=1e-2)`, scheduler: `CosineAnnealingLR(T_max=20)`
@@ -246,7 +266,9 @@ Step-by-step:
 - Final test evaluation: print AUC, accuracy, precision, recall, F1
 
 ### `training/colab_notebook.ipynb`
+
 Cells:
+
 1. `!pip install timm facenet-pytorch pytorch-grad-cam librosa opencv-python scikit-learn tqdm`
 2. Mount Google Drive, set `DATASET_PATH` and `WEIGHTS_SAVE_PATH`
 3. Upload FF++ zip or point to Drive path, show 8 sample images (4 real, 4 fake)
@@ -261,6 +283,7 @@ Cells:
 ---
 
 ## `backend/requirements.txt`
+
 ```
 fastapi==0.111.0
 uvicorn==0.29.0
@@ -279,6 +302,7 @@ tqdm==4.66.4
 ```
 
 ## `frontend/package.json` dependencies
+
 - react@18, react-dom@18
 - vite@5
 - tailwindcss@3, autoprefixer, postcss
@@ -288,6 +312,7 @@ tqdm==4.66.4
 ---
 
 ## `.gitignore`
+
 ```
 backend/weights/*.pt
 backend/weights/*.pth
@@ -304,12 +329,15 @@ dist/
 ---
 
 ## README.md (complete)
+
 Include:
+
 - Badges: Python 3.10+, PyTorch 2.3, FastAPI, React, MIT License
 - Project name header: large "# Mirage" with tagline "See through the illusion."
 - Short description: what the project does and why it matters for cybersecurity
 - Architecture ASCII diagram showing the 3-branch pipeline
 - Quick start section:
+
   ```bash
   # 1. Backend
   cd backend && pip install -r requirements.txt
@@ -321,6 +349,7 @@ Include:
 
   # 3. Open http://localhost:5173
   ```
+
 - Dataset section: FF++ link + note that dummy dataset works for demo
 - Results table with placeholder values (~91% AUC, ~88% accuracy)
 - How Grad-CAM works: 2 clear paragraphs in plain English
@@ -332,6 +361,7 @@ Include:
 ## Implementation order
 
 Build files in this exact order, completing each fully before moving on:
+
 1. `.gitignore` + folder structure
 2. `backend/requirements.txt` + `frontend/package.json`
 3. `data/download_instructions.md` + `data/create_dummy_dataset.py`
@@ -354,6 +384,7 @@ Build files in this exact order, completing each fully before moving on:
 20. `README.md` (complete final version)
 
 After all files are created, print a "Next Steps" summary:
+
 - How to run the full demo right now using the dummy dataset (2 terminal commands)
 - How to request FaceForensics++ access
 - How to open the Colab notebook for real training
