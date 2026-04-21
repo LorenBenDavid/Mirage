@@ -1,0 +1,10 @@
+backend/weights/*.pt
+backend/weights/*.pth
+data/processed/
+data/raw/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+dist/
+.env
